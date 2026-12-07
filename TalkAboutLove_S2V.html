@@ -1,0 +1,1945 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TAL: Talk About LOVE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+:root {
+  --ink: #2b303a;
+  --muted: #6e7785;
+  --line: #dce2ea;
+  --blue: #4c749e;
+  --blue-soft: #eaf1f8;
+  --bg: #edf1f5;
+  --white: #ffffff;
+  --panel-h: 720px; /* 3개 영역 공통 기준 세로 높이 */
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard", "Noto Sans KR", Arial, sans-serif;
+  line-height: 1.5;
+}
+header {
+  padding: 14px 24px;
+  background: var(--white);
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+h1 { font-size: 18px; margin: 0; font-weight: 700; }
+.sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+button {
+  border: 1px solid var(--line);
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+button:hover { background: #f8fafc; border-color: #c5ced9; }
+button.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 600; }
+button.primary:hover { filter: brightness(0.95); }
+button.active { background: var(--blue-soft); border-color: var(--blue); color: #2a527a; font-weight: 700; }
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* PC 가로 3단 그리드 & 세로 길이 통일 (stretch) */
+main {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) minmax(360px, 1.35fr) minmax(320px, 370px);
+  gap: 16px;
+  align-items: stretch;
+  max-width: 1800px;
+  margin: 0 auto;
+}
+.panel {
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  min-width: 0;
+  height: var(--panel-h);
+  display: flex;
+  flex-direction: column;
+}
+.panel-head {
+  padding: 12px 15px;
+  border-bottom: 1px solid var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fafbfd;
+  flex-shrink: 0;
+}
+.panel-head h2 { font-size: 14px; margin: 0; font-weight: 700; }
+.panel-head small { font-size: 11px; color: var(--muted); }
+
+/* 1. 발췌 내용 영역: [상단 도구] -> [하단 발췌할 내용] */
+.tool-box-top {
+  padding: 10px 14px;
+  background: #f4f7fa;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.tool-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.tool-top-row span.lbl { font-size: 11.5px; font-weight: 700; color: #475261; }
+.tool-top-row input[type="color"] { width: 28px; height: 26px; padding: 1px; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
+.tool-state { font-size: 11px; color: #5c6878; margin-top: 6px; }
+
+.source-wrap {
+  flex: 1;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+#source {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px;
+  font: 14px/1.65 "Pretendard", "Noto Sans KR", sans-serif;
+  color: var(--ink);
+  outline: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: #fff;
+}
+#source:focus, input:focus, select:focus { border-color: var(--blue); outline: 2px solid #dce9f6; }
+#source:empty:before { content: attr(data-placeholder); color: #9aa3ad; pointer-events: none; }
+#source [data-omit="true"] { text-decoration: line-through; text-decoration-thickness: 2px; color: #9aa3ad; }
+#source [data-glue="true"] { border-bottom: 2px dotted #4c749e; border-radius: 2px; }
+
+/* 2. 변환 내용 영역: [상단 상태/저장 버튼/서식 도구] -> [하단 축소 가상 용지 미리보기] */
+.preview-top-controls {
+  background: #f4f7fa;
+  border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.export-bar-top {
+  padding: 9px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  border-bottom: 1px solid #e4e9f0;
+  background: #ffffff;
+}
+.result-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #3b4452;
+  background: #eef3f8;
+  padding: 4px 9px;
+  border-radius: 6px;
+}
+.export-btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.export-btns button {
+  padding: 6px 9px;
+  font-size: 11.5px;
+}
+
+.preview-toolbar {
+  padding: 8px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.preview-toolbar span.lbl { font-size: 11.5px; font-weight: 700; color: #475261; margin-right: 2px; }
+.preview-toolbar button { padding: 4px 9px; font-size: 11.5px; }
+.preview-toolbar input[type="color"] { width: 26px; height: 24px; padding: 1px; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
+
+/* 축소된 가상 용지가 영역 안에 쏙 들어오도록 중앙 정렬 & 스크롤 방지/최소화 */
+.preview-wrap {
+  flex: 1 1 auto;
+  padding: 14px;
+  background: #e5e9ef;
+  overflow: hidden;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+/* 축소 후 크기만큼만 레이아웃을 차지하는 상자. 실제 용지는 그 안에서 왼쪽 위 기준으로 축소됨 */
+.paper-scaler {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+}
+.paper-scaler > .paper {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: top left;
+}
+.paper {
+  width: 794px;
+  height: 1123px;
+  background: #ffffff;
+  color: #2b303a;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  position: relative;
+  text-align: justify;
+  overflow-wrap: anywhere;
+  flex-shrink: 0;
+}
+.paper .head, .paper .foot {
+  font-size: 12pt;
+  line-height: 1.5;
+  opacity: 0.85;
+  flex-shrink: 0;
+  white-space: pre-wrap;
+}
+.paper .body {
+  flex: 1;
+  overflow: hidden;
+  user-select: text;
+  white-space: pre-wrap;
+  outline: none;
+}
+.paper .body p { margin: 0 0 var(--para-gap, 18pt) 0; white-space: pre-wrap; }
+.paper .body p:last-child { margin-bottom: 0; }
+
+/* 변환 내용 전용 스타일 (밑줄 / 강조 / 하이라이트) */
+.fmt-underline { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.fmt-bold { font-weight: 700; }
+.paper .q { color: var(--quote-color, inherit); }
+/* 인물별 글자색 (paper 에 pc-N 클래스가 있을 때만 적용) */
+.paper.pc-1 .who-1, .paper.pc-1 .who-1 .q { color: var(--p1-color); }
+.paper.pc-2 .who-2, .paper.pc-2 .who-2 .q { color: var(--p2-color); }
+.paper.pc-3 .who-3, .paper.pc-3 .who-3 .q { color: var(--p3-color); }
+.paper.quote-only.pc-1 .who-1, .paper.quote-only.pc-2 .who-2, .paper.quote-only.pc-3 .who-3 { color: inherit; }
+.fmt-highlight { padding: 1px 3px; border-radius: 3px; }
+
+.page-nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--line);
+  background: #fff;
+  font-size: 11.5px;
+  color: #59616b;
+  flex-shrink: 0;
+}
+.status {
+  font-size: 11px;
+  color: var(--muted);
+  padding: 7px 14px;
+  border-top: 1px solid var(--line);
+  background: #fafbfd;
+  flex-shrink: 0;
+}
+
+/* 3. 세부 설정 영역 (발췌 내용과 동일한 세로 길이 내 내부 스크롤) */
+.settings-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 13px 14px;
+  min-height: 0;
+}
+.group { padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid #edf0f3; }
+.group:last-child { border: 0; margin: 0; padding: 0; }
+.group h3 { font-size: 12.5px; margin: 0 0 8px; color: #1e242c; display: flex; align-items: center; justify-content: space-between; }
+.badge { font-size: 10px; background: var(--blue-soft); color: var(--blue); padding: 2px 7px; border-radius: 99px; font-weight: 600; }
+
+label { display: block; font-size: 11px; color: var(--muted); margin: 8px 0 3px; font-weight: 500; }
+input, select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 6px 8px;
+  font-size: 12px;
+  font-family: inherit;
+  background: #fff;
+  color: var(--ink);
+}
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.preset { font-size: 11px; padding: 6px 5px; text-align: center; }
+.hint { font-size: 10.5px; color: var(--muted); line-height: 1.4; margin-top: 5px; }
+.check { display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: #4a5360; margin-top: 8px; cursor: pointer; }
+.check input { width: auto; cursor: pointer; }
+
+/* 배경색 팔레트 */
+.palette-base { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin-top: 5px; }
+.swatch {
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid rgba(0,0,0,0.18);
+  cursor: pointer;
+}
+.swatch.active { outline: 2px solid var(--blue); outline-offset: 1px; transform: scale(1.06); }
+.shade-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 6px; }
+.shade-btn {
+  padding: 4px 2px;
+  font-size: 10px;
+  border-radius: 5px;
+  text-align: center;
+  border: 1px solid rgba(0,0,0,0.15);
+  font-weight: 600;
+}
+
+.sub-box {
+  background: #f8fafc;
+  border: 1px solid #e6ebf1;
+  border-radius: 8px;
+  padding: 9px;
+  margin-top: 7px;
+}
+
+/* 모바일 / 태블릿 세로 배치 (발췌 내용 > 변환 내용 > 세부 설정)
+   - 화면 폭이 좁을 때 자동 적용
+   - PC 웹에서도 '모바일형 보기'를 켜면 동일하게 적용 (body.stack) */
+@media (max-width: 1140px) {
+  main { grid-template-columns: 1fr; padding: 12px; }
+  .panel { height: auto; }
+  #source { min-height: 260px; }
+  .source-wrap { flex: none; }
+  .preview-wrap { flex: none; height: 70vh; max-height: 560px; min-height: 320px; }
+  .settings-body { max-height: none; overflow-y: visible; }
+  #layoutToggle { display: none; }
+}
+body.stack main { grid-template-columns: 1fr; padding: 12px; max-width: 760px; }
+body.stack .panel { height: auto; }
+body.stack #source { min-height: 260px; }
+body.stack .source-wrap { flex: none; }
+body.stack .preview-wrap { flex: none; height: 70vh; max-height: 640px; min-height: 320px; }
+body.stack .settings-body { max-height: none; overflow-y: visible; }
+
+/* 인물별 글자색 */
+.swatch { position: relative; }
+.badge-n {
+  position: absolute; top: -7px; right: -6px;
+  min-width: 15px; height: 15px; padding: 0 3px;
+  border-radius: 99px; border: 1px solid #fff;
+  background: #2b303a; color: #fff;
+  font-size: 9.5px; font-weight: 700; line-height: 13px; text-align: center;
+  pointer-events: none;
+}
+.person-row { display: grid; grid-template-columns: auto 1fr 26px; gap: 6px; align-items: center; margin-top: 6px; }
+.person-btn { padding: 6px 10px; font-size: 11.5px; font-weight: 700; }
+.person-chip {
+  width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line); cursor: pointer;
+  background: repeating-linear-gradient(45deg, #fff, #fff 3px, #eef1f5 3px, #eef1f5 6px);
+}
+.rep-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 5px; align-items: center; margin-top: 5px; }
+.rep-row span { font-size: 12px; color: var(--muted); }
+/* 접고 펼치는 옵션 묶음 */
+.fold { margin-top: 8px; border: 1px solid #e6ebf1; border-radius: 8px; background: #fff; }
+.fold > summary {
+  list-style: none; cursor: pointer; user-select: none;
+  padding: 8px 10px; font-size: 12px; font-weight: 700; color: #1e242c;
+  display: flex; align-items: center; gap: 6px;
+}
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: '▶'; font-size: 9px; color: var(--blue); transition: transform 0.15s; }
+.fold[open] > summary::before { transform: rotate(90deg); }
+.fold > summary small { font-size: 10.5px; font-weight: 500; color: var(--muted); }
+.fold > .opt-list, .fold > .hint { padding: 0 10px 10px; margin-top: 0; }
+.fold-main { margin-top: 12px; background: #f8fafc; }
+.fold-main > .fold-body { padding: 0 8px 8px; }
+.fold-main > .fold-body > .fold:first-child { margin-top: 0; }
+.fold-on { margin-left: auto; font-size: 10px; font-weight: 600; color: var(--blue); background: var(--blue-soft); padding: 1px 7px; border-radius: 99px; }
+.fold-on:empty { display: none; }
+.opt-box { margin: 4px 0 4px 20px; }
+.opt-box.off { opacity: 0.5; }
+
+/* 정제 옵션 */
+.opt-list { margin-top: 6px; }
+.opt-list .check { margin-top: 6px; }
+.opt-list .check.sub-opt { padding-left: 4px; }
+.opt-list .order { display: inline-block; min-width: 16px; font-size: 10px; font-weight: 700; color: var(--blue); }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>TAL: Talk About LOVE</h1>
+    <div class="sub">원문을 정제하고 축소 미리보기로 확인하며 용지·발췌 서식에 맞춰 저장합니다.</div>
+  </div>
+  <div class="actions">
+    <button id="layoutToggle" type="button" title="PC 웹에서도 모바일과 같은 세로 1단 배치로 봅니다">📱 모바일형 보기</button>
+    <button id="clearBtn">전체 지우기</button>
+    <button id="copyBtn" class="primary">변환 내용 복사</button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. 발췌 내용 (상단 도구 -> 하단 발췌할 내용) -->
+  <section class="panel" id="panelSource">
+    <div class="panel-head">
+      <h2>1. 발췌 내용</h2>
+      <small>도구 선택 후 하단 원문 드래그</small>
+    </div>
+
+    <!-- 위로 이동한 원문 편집 도구 -->
+    <div class="tool-box-top">
+      <div class="tool-top-row">
+        <span class="lbl">원문 도구:</span>
+        <button type="button" id="eraserTool">취소선(제외)</button>
+        <button type="button" id="highlightTool" title="칠한 구간을 앞뒤와 한 문장·한 문단으로 이어 붙임">풀칠(하이라이트)</button>
+        <input type="color" id="toolColor" value="#ffe58a" title="풀칠 표시 색">
+        <button type="button" id="toolApply" title="모바일 등에서 선택한 구간에 도구 적용">선택 적용</button>
+        <button type="button" id="toolDone">✓ 해제</button>
+      </div>
+      <div class="tool-state" id="toolState">도구를 선택한 뒤 아래 원문 글자를 드래그하세요.</div>
+    </div>
+
+    <!-- 아래로 배치된 발췌할 내용 입력 영역 -->
+    <div class="source-wrap">
+      <div id="source" contenteditable="true" role="textbox" aria-multiline="true" data-placeholder="발췌할 원문을 여기에 붙여넣으세요."></div>
+    </div>
+
+    <div class="status" id="sourceCount">원문 0자</div>
+  </section>
+
+  <!-- 2. 변환 내용 (상단 결과/저장 버튼/변환 서식 -> 하단 축소된 가상 용지 미리보기) -->
+  <section class="panel" id="panelPreview">
+    <div class="panel-head">
+      <h2>2. 변환 내용</h2>
+      <small id="paperSpecLabel">A4 세로 · 축소 미리보기</small>
+    </div>
+
+    <!-- 맨 위로 이동한 결과 카운트 + 저장 버튼들 + 변환 서식 도구 -->
+    <div class="preview-top-controls">
+      <div class="export-bar-top">
+        <span class="result-badge" id="resultCount">변환 결과 0자 (총 1장)</span>
+        <div class="export-btns">
+          <button type="button" id="pngSaveBtn" class="primary">현재 1장 PNG 저장</button>
+          <button type="button" id="pngAllSaveBtn" class="primary">모든 이미지 저장</button>
+          <button type="button" id="txtSaveBtn">TXT 저장</button>
+        </div>
+      </div>
+
+      <div class="preview-toolbar">
+        <span class="lbl">변환 서식:</span>
+        <button type="button" id="btnUnderline" title="선택 텍스트 밑줄"><u>밑줄</u></button>
+        <button type="button" id="btnBold" title="선택 텍스트 굵게 강조"><strong>강조</strong></button>
+        <button type="button" id="btnMark" title="선택 텍스트 형광펜 하이라이트">하이라이트</button>
+        <input type="color" id="markColor" value="#fff078" title="하이라이트 색상">
+        <button type="button" id="btnClearFmt" title="선택 영역 서식 지우기">서식 지우기</button>
+      </div>
+    </div>
+
+    <!-- 아래로 이동한 축소 가상 용지 미리보기 영역 -->
+    <div class="preview-wrap" id="previewWrap">
+      <div class="paper-scaler" id="paperScaler">
+        <article class="paper" id="paper">
+          <div class="head" id="headPreview"></div>
+          <div class="body" id="bodyPreview" contenteditable="true" spellcheck="false">원문을 입력하면 정리된 발췌본이 여기에 표시됩니다.</div>
+          <div class="foot" id="footPreview"></div>
+        </article>
+      </div>
+    </div>
+
+    <div class="page-nav">
+      <button type="button" id="prevPage">◀ 이전</button>
+      <strong id="pageIndicator">1 / 1</strong>
+      <button type="button" id="nextPage">다음 ▶</button>
+      <span id="pageTokenLabel">약 0 / 800 토큰</span>
+    </div>
+  </section>
+
+  <!-- 3. 세부 설정 (발췌 내용과 동일한 세로 높이에 맞춰짐) -->
+  <aside class="panel" id="panelSettings">
+    <div class="panel-head">
+      <h2>3. 세부 설정</h2>
+      <small>용지 서식 · 발췌 서식 · 머리/꼬리말</small>
+    </div>
+
+    <div class="settings-body">
+      <!-- [A] 용지 서식 -->
+      <div class="group">
+        <h3>용지 서식 <span class="badge">규격 · 여백 · 배경</span></h3>
+
+        <div class="row2">
+          <div>
+            <label for="paperSize">용지 규격</label>
+            <select id="paperSize">
+              <option value="A4" selected>A4 (210×297mm)</option>
+              <option value="A5">A5 (148×210mm)</option>
+              <option value="B4">B4 (250×353mm)</option>
+              <option value="B5">B5 (176×250mm)</option>
+              <option value="LETTER">Letter (216×279mm)</option>
+              <option value="CUSTOM">사용자 지정 (px)</option>
+            </select>
+          </div>
+          <div>
+            <label for="paperOrient">용지 방향</label>
+            <select id="paperOrient">
+              <option value="portrait" selected>세로 (Portrait)</option>
+              <option value="landscape">가로 (Landscape)</option>
+              <option value="square">정사각형 (Square)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2" id="customDimRow" style="display:none; margin-top:5px;">
+          <div><label for="customW">너비 (px)</label><input id="customW" type="number" value="1080" min="400" max="4000"></div>
+          <div><label for="customH">높이 (px)</label><input id="customH" type="number" value="1080" min="400" max="4000"></div>
+        </div>
+
+        <label>용지 여백 (px)</label>
+        <div class="row2">
+          <div><label for="marginTop" style="margin-top:2px;">위 여백</label><input id="marginTop" type="number" value="56" min="0" max="300"></div>
+          <div><label for="marginBottom" style="margin-top:2px;">아래 여백</label><input id="marginBottom" type="number" value="56" min="0" max="300"></div>
+          <div><label for="marginLeft" style="margin-top:2px;">좌 여백</label><input id="marginLeft" type="number" value="60" min="0" max="300"></div>
+          <div><label for="marginRight" style="margin-top:2px;">우 여백</label><input id="marginRight" type="number" value="60" min="0" max="300"></div>
+          <div><label for="headGap" style="margin-top:2px;">머리말 여백</label><input id="headGap" type="number" value="24" min="0" max="200"></div>
+          <div><label for="footGap" style="margin-top:2px;">꼬리말 여백</label><input id="footGap" type="number" value="24" min="0" max="200"></div>
+        </div>
+
+        <label>용지 배경색 (기본 및 7색 계열)</label>
+        <div class="palette-base" id="bgPaletteBase">
+          <button type="button" class="swatch active" data-family="white" style="background:#ffffff" title="기본 하양"></button>
+          <button type="button" class="swatch" data-family="black" style="background:#1c1e22" title="기본 검정"></button>
+          <button type="button" class="swatch" data-family="red" style="background:#e53935" title="빨강 계열"></button>
+          <button type="button" class="swatch" data-family="orange" style="background:#fb8c00" title="주황 계열"></button>
+          <button type="button" class="swatch" data-family="yellow" style="background:#fdd835" title="노랑 계열"></button>
+          <button type="button" class="swatch" data-family="green" style="background:#43a047" title="초록 계열"></button>
+          <button type="button" class="swatch" data-family="blue" style="background:#1e88e5" title="파랑 계열"></button>
+          <button type="button" class="swatch" data-family="indigo" style="background:#3949ab" title="남색 계열"></button>
+          <button type="button" class="swatch" data-family="violet" style="background:#8e24aa" title="보라 계열"></button>
+        </div>
+        <div id="shadeSelectorWrap" style="display:none;">
+          <label id="shadeFamilyLabel">계열 명도 선택 (5단계)</label>
+          <div class="shade-row" id="bgShadeRow"></div>
+        </div>
+        <div class="hint" id="bgColorHint">현재 용지 배경: 기본 하양 (#FFFFFF)</div>
+
+        <label>글자색 (자동 및 7색 계열)</label>
+        <div class="palette-base" id="fgPaletteBase" style="grid-template-columns: repeat(10, 1fr);">
+          <button type="button" class="swatch active" data-family="auto" style="background:linear-gradient(135deg,#ffffff 50%,#2b303a 50%)" title="자동 (용지색에 맞춤)"></button>
+          <button type="button" class="swatch" data-family="black" style="background:#2b303a" title="기본 검정"></button>
+          <button type="button" class="swatch" data-family="white" style="background:#ffffff" title="기본 하양"></button>
+          <button type="button" class="swatch" data-family="red" style="background:#e53935" title="빨강 계열"></button>
+          <button type="button" class="swatch" data-family="orange" style="background:#fb8c00" title="주황 계열"></button>
+          <button type="button" class="swatch" data-family="yellow" style="background:#fdd835" title="노랑 계열"></button>
+          <button type="button" class="swatch" data-family="green" style="background:#43a047" title="초록 계열"></button>
+          <button type="button" class="swatch" data-family="blue" style="background:#1e88e5" title="파랑 계열"></button>
+          <button type="button" class="swatch" data-family="indigo" style="background:#3949ab" title="남색 계열"></button>
+          <button type="button" class="swatch" data-family="violet" style="background:#8e24aa" title="보라 계열"></button>
+        </div>
+        <div id="fgShadeWrap" style="display:none;">
+          <label id="fgShadeLabel">계열 명도 선택 (5단계)</label>
+          <div class="shade-row" id="fgShadeRow"></div>
+        </div>
+        <div class="hint" id="fgColorHint">현재 글자색: 자동 (용지색에 맞춤)</div>
+        <label class="check"><input id="quoteOnlyMirror" type="checkbox"> "" 안에만 적용 (정제 옵션 ①과 연동)</label>
+      </div>
+
+      <!-- [B] 발췌 서식 -->
+      <div class="group">
+        <h3>발췌 서식 <span class="badge">글꼴 · 문단 · 정제</span></h3>
+
+        <div class="row2">
+          <div>
+            <label for="fontFamily">글씨체 (4종)</label>
+            <select id="fontFamily">
+              <option value="'Pretendard', sans-serif" selected>Pretendard</option>
+              <option value="'Nanum Myeongjo', serif">나눔 명조</option>
+              <option value="'Noto Sans KR', sans-serif">Noto Sans KR</option>
+              <option value="'Noto Serif KR', serif">Noto Serif KR (Non sr)</option>
+            </select>
+          </div>
+          <div>
+            <label for="fontSize">글자 크기 (pt)</label>
+            <input id="fontSize" type="number" value="14" min="8" max="48">
+          </div>
+          <div>
+            <label for="lineHeight">줄간격 (%)</label>
+            <input id="lineHeight" type="number" value="175" min="100" max="300">
+          </div>
+          <div>
+            <label for="letterSpace">자간 (pt)</label>
+            <input id="letterSpace" type="number" value="0" step="0.1" min="-5" max="20">
+          </div>
+          <div>
+            <label for="paraGap">문단 간격 (pt)</label>
+            <input id="paraGap" type="number" value="18" min="0" max="100">
+          </div>
+          <div>
+            <label for="align">문단 정렬</label>
+            <select id="align">
+              <option value="justify" selected>양쪽 정렬</option>
+              <option value="left">왼쪽 정렬</option>
+              <option value="center">가운데 정렬</option>
+              <option value="right">오른쪽 정렬</option>
+            </select>
+          </div>
+        </div>
+
+        <label for="pageTokenLimit">페이지당 최대 토큰</label>
+        <input id="pageTokenLimit" type="number" min="100" max="20000" step="50" value="800">
+        <div class="hint">용지에 글자가 꽉 차거나 최대 토큰에 닿으면 다음 이미지로 자동으로 넘어갑니다. 문장(. ! ?) 중간에서는 끊지 않고 문장 단위로 넘기며, 문단은 다음 이미지에서 이어집니다.</div>
+
+        <details class="fold fold-main" data-fold="main" open>
+          <summary>정제 옵션 <small>위에서부터 순서대로 적용</small></summary>
+          <div class="fold-body">
+            <details class="fold" data-fold="basic" open>
+              <summary>기본 <small>① ② ③</small></summary>
+              <div class="opt-list">
+          <label class="check"><span class="order">①</span><input id="quoteOnly" type="checkbox"> "" 안에만 적용 (글자색·인물 색을 따옴표 안 대사에만)</label>
+          <label class="check"><span class="order">②</span><input id="cleanImages" type="checkbox" checked> 이미지 링크 제거 (![](…), 이미지·URL, &lt;img&gt;)</label>
+          <label class="check"><span class="order">③</span><input id="cleanMarkdown" type="checkbox" checked> 마크다운 문법 제거 (# * _ ~~ ` &gt; - 등)</label>
+
+          </div>
+              <div class="hint">① 을 켜면 글자색과 ⑤ 인물 색이 "…" / “…” 따옴표 안에만 적용되고, 나머지는 용지색에 맞춘 기본색으로 표시됩니다.</div>
+            </details>
+            <details class="fold" data-fold="person">
+              <summary>인물 (대사) <small>④ ⑤</small><span class="fold-on" data-for="optSpeaker,optPersonColor"></span></summary>
+              <div class="opt-list"><label class="check"><span class="order">④</span><input id="optSpeaker" type="checkbox"> 인물 구분 ("대사"만 있는 줄 → 인물명｜"대사")</label>
+          <div class="sub-box opt-box" id="speakerBox">
+            <div class="row2">
+              <div><label for="speakerName" style="margin-top:0;">인물명</label><input id="speakerName" placeholder="예: 이반"></div>
+              <div><label for="speakerSep" style="margin-top:0;">구분 모양</label>
+                <select id="speakerSep">
+                  <option value="｜">이름｜"대사"</option>
+                  <option value=" |">이름 | "대사"</option>
+                  <option value="|">이름|"대사"</option>
+                  <option value=":">이름: "대사"</option>
+                </select>
+              </div>
+            </div>
+            <div class="hint">이미 '인물명｜"대사"' 형식인 줄은 건드리지 않습니다.</div>
+          </div>
+
+          <label class="check"><span class="order">⑤</span><input id="optPersonColor" type="checkbox"> 인물별 글자색상 (최대 3명)</label>
+          <div class="sub-box opt-box" id="personBox">
+            <div class="person-row"><button type="button" class="person-btn" data-idx="0">인물1</button><input id="personName0" placeholder="인물1 이름"><span class="person-chip" id="personChip0" title="눌러서 색 해제"></span></div>
+            <div class="person-row"><button type="button" class="person-btn" data-idx="1">인물2</button><input id="personName1" placeholder="인물2 이름"><span class="person-chip" id="personChip1" title="눌러서 색 해제"></span></div>
+            <div class="person-row"><button type="button" class="person-btn" data-idx="2">인물3</button><input id="personName2" placeholder="인물3 이름"><span class="person-chip" id="personChip2" title="눌러서 색 해제"></span></div>
+            <div class="palette-base" id="personPalette" style="margin-top:10px;">
+              <button type="button" class="swatch" data-family="black" style="background:#2b303a" title="기본 검정"></button>
+              <button type="button" class="swatch" data-family="white" style="background:#ffffff" title="기본 하양"></button>
+              <button type="button" class="swatch" data-family="red" style="background:#e53935" title="빨강 계열"></button>
+              <button type="button" class="swatch" data-family="orange" style="background:#fb8c00" title="주황 계열"></button>
+              <button type="button" class="swatch" data-family="yellow" style="background:#fdd835" title="노랑 계열"></button>
+              <button type="button" class="swatch" data-family="green" style="background:#43a047" title="초록 계열"></button>
+              <button type="button" class="swatch" data-family="blue" style="background:#1e88e5" title="파랑 계열"></button>
+              <button type="button" class="swatch" data-family="indigo" style="background:#3949ab" title="남색 계열"></button>
+              <button type="button" class="swatch" data-family="violet" style="background:#8e24aa" title="보라 계열"></button>
+            </div>
+            <div class="shade-row" id="personShadeRow" style="display:none;"></div>
+            <div class="hint" id="personHint">이름을 입력하고 [인물] 버튼을 누른 뒤 색을 누르면 지정됩니다. '이름｜"대사"' 줄에 적용됩니다.</div>
+          </div>
+
+          </div>
+            </details>
+            <details class="fold" data-fold="word">
+              <summary>단어 <small>⑥ ⑦</small><span class="fold-on" data-for="optWordRemove,optWordReplace"></span></summary>
+              <div class="opt-list"><label class="check"><span class="order">⑥</span><input id="optWordRemove" type="checkbox"> 단어 제거 (최대 4개, 자동 저장)</label>
+          <div class="sub-box opt-box" id="wordRemoveBox">
+            <div class="row2">
+              <input id="wordDel0" placeholder="단어 1 (예: 묵직하게)">
+              <input id="wordDel1" placeholder="단어 2">
+              <input id="wordDel2" placeholder="단어 3">
+              <input id="wordDel3" placeholder="단어 4">
+            </div>
+            <div class="hint" id="wordDelHint">인물 이름(④·⑤)은 제거되지 않도록 보호됩니다.</div>
+          </div>
+
+          <label class="check"><span class="order">⑦</span><input id="optWordReplace" type="checkbox"> 단어 대체 (최대 4개, 자동 저장)</label>
+          <div class="sub-box opt-box" id="wordReplaceBox">
+            <div class="rep-row"><input id="repFrom0" placeholder="찾을 단어 1"><span>→</span><input id="repTo0" placeholder="바꿀 단어"></div>
+            <div class="rep-row"><input id="repFrom1" placeholder="찾을 단어 2"><span>→</span><input id="repTo1" placeholder="바꿀 단어"></div>
+            <div class="rep-row"><input id="repFrom2" placeholder="찾을 단어 3"><span>→</span><input id="repTo2" placeholder="바꿀 단어"></div>
+            <div class="rep-row"><input id="repFrom3" placeholder="찾을 단어 4"><span>→</span><input id="repTo3" placeholder="바꿀 단어"></div>
+            <div class="hint" id="wordRepHint">인물 이름(④·⑤)은 바뀌지 않도록 보호됩니다.</div>
+          </div>
+</div>
+            </details>
+          </div>
+        </details>
+      </div>
+
+      <!-- [C] 머리말 설정 -->
+      <div class="group">
+        <h3>머리말 설정</h3>
+        <div class="preset-grid">
+          <button type="button" id="headModePin" class="active">고정핀 적용</button>
+          <button type="button" id="headModeFree">자유 편집 (4슬롯)</button>
+        </div>
+
+        <div id="headPinBox" class="sub-box">
+          <label for="headPinStyle">고정 양식</label>
+          <select id="headPinStyle">
+            <option value="【Ep. {에피소드 명}】">【Ep. {에피소드 명}】</option>
+            <option value="『{에피소드 명}』">『{에피소드 명}』】</option>
+            <option value="Ep. {에피소드 명}">Ep. {에피소드 명}</option>
+            <option value="[{에피소드 명}]">[{에피소드 명}]</option>
+            <option value="">표시 안 함</option>
+          </select>
+          <label for="episode">고정 내용 (에피소드 명)</label>
+          <input id="episode" placeholder="예: 첫 번째 만남 (저장 파일명 사용)">
+        </div>
+
+        <div id="headFreeBox" class="sub-box" style="display:none;">
+          <label for="headFreeSlot">자유 편집 슬롯 (4개)</label>
+          <select id="headFreeSlot">
+            <option value="0">자유 머리말 1</option>
+            <option value="1">자유 머리말 2</option>
+            <option value="2">자유 머리말 3</option>
+            <option value="3">자유 머리말 4</option>
+          </select>
+          <label for="headFreeText">머리말 내용 직접 입력</label>
+          <input id="headFreeText" placeholder="자유롭게 머리말을 입력하세요">
+        </div>
+      </div>
+
+      <!-- [D] 꼬리말 설정 -->
+      <div class="group">
+        <h3>꼬리말 설정</h3>
+        <div class="preset-grid">
+          <button type="button" id="footModePin" class="active">고정핀 적용</button>
+          <button type="button" id="footModeFree">자유 편집 (4슬롯)</button>
+        </div>
+
+        <div id="footPinBox" class="sub-box">
+          <label for="footPinStyle">고정 양식</label>
+          <select id="footPinStyle">
+            <option value="@{제작자} 「{캐릭터 챗 제목}」「{분기점}」">@{제작자} 「{캐릭터 챗 제목}」「{분기점}」</option>
+            <option value="@{제작자} 「{캐릭터 챗 제목}」">@{제작자} 「{캐릭터 챗 제목}」</option>
+            <option value="{제작자} - {캐릭터 챗 제목} - {분기점}">{제작자} - {캐릭터 챗 제목} - {분기점}</option>
+            <option value="by {제작자} | {캐릭터 챗 제목} | {분기점}">by {제작자} | {캐릭터 챗 제목} | {분기점}</option>
+            <option value="© {제작자}">© {제작자}</option>
+            <option value="">표시 안 함</option>
+          </select>
+          <label>고정 내용 (제작자 / 캐릭터 챗 제목 / 분기점)</label>
+          <div class="row2">
+            <input id="creator" placeholder="제작자명">
+            <input id="chatTitle" placeholder="캐릭터 챗 제목">
+          </div>
+          <input id="branch" placeholder="분기점 (예: 00부 00 루트)" style="margin-top:7px;">
+          <div class="hint">비어 있는 항목은 「」 없이 자동으로 빠집니다.</div>
+          <div class="preset-grid" id="footPinSlots" style="margin-top:7px;">
+            <button type="button" class="preset active" data-pin="0">📌 핀1 불러오기</button>
+            <button type="button" class="preset" data-pin="1">📌 핀2 불러오기</button>
+            <button type="button" class="preset" data-pin="2">📌 핀3 불러오기</button>
+            <button type="button" class="preset" data-pin="3">📌 핀4 불러오기</button>
+          </div>
+          <button type="button" id="saveFootPinBtn" style="width:100%; margin-top:6px;">현재 고정 내용을 선택한 핀에 저장</button>
+        </div>
+
+        <div id="footFreeBox" class="sub-box" style="display:none;">
+          <label for="footFreeSlot">자유 편집 슬롯 (4개)</label>
+          <select id="footFreeSlot">
+            <option value="0">자유 꼬리말 1</option>
+            <option value="1">자유 꼬리말 2</option>
+            <option value="2">자유 꼬리말 3</option>
+            <option value="3">자유 꼬리말 4</option>
+          </select>
+          <label for="footFreeText">꼬리말 내용 직접 입력</label>
+          <input id="footFreeText" placeholder="자유롭게 꼬리말을 입력하세요">
+        </div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+/* 1. 용지 규격 */
+const PAPER_SIZES = {
+  A4: { w: 794, h: 1123, label: 'A4' },
+  A5: { w: 559, h: 794, label: 'A5' },
+  B4: { w: 945, h: 1334, label: 'B4' },
+  B5: { w: 665, h: 945, label: 'B5' },
+  LETTER: { w: 816, h: 1056, label: 'Letter' }
+};
+
+/* 2. 용지 배경색 팔레트 */
+const COLOR_FAMILIES = {
+  white: { name: '기본 하양', shades: [{ label: '기본', hex: '#ffffff', text: '#2b303a' }] },
+  black: { name: '기본 검정', shades: [{ label: '기본', hex: '#1c1e22', text: '#f1f3f5' }] },
+  red: { name: '빨강 계열', shades: [
+    { label: '매우 밝게', hex: '#ffebee', text: '#2b303a' },
+    { label: '10% 밝게', hex: '#ffcdd2', text: '#2b303a' },
+    { label: '기본 톤', hex: '#ef9a9a', text: '#2b303a' },
+    { label: '10% 어둡게', hex: '#c62828', text: '#ffffff' },
+    { label: '20% 어둡게', hex: '#8e0000', text: '#ffffff' } ] },
+  orange: { name: '주황 계열', shades: [
+    { label: '매우 밝게', hex: '#fff3e0', text: '#2b303a' },
+    { label: '10% 밝게', hex: '#ffe0b2', text: '#2b303a' },
+    { label: '기본 톤', hex: '#ffcc80', text: '#2b303a' },
+    { label: '10% 어둡게', hex: '#ef6c00', text: '#ffffff' },
+    { label: '20% 어둡게', hex: '#b53d00', text: '#ffffff' } ] },
+  yellow: { name: '노랑 계열', shades: [
+    { label: '매우 밝게', hex: '#fffde7', text: '#2b303a' },
+    { label: '10% 밝게', hex: '#fff9c4', text: '#2b303a' },
+    { label: '기본 톤', hex: '#fff59d', text: '#2b303a' },
+    { label: '10% 어둡게', hex: '#f9a825', text: '#2b303a' },
+    { label: '20% 어둡게', hex: '#c17900', text: '#ffffff' } ] },
+  green: { name: '초록 계열', shades: [
+    { label: '매우 밝게', hex: '#e8f5e9', text: '#2b303a' },
+    { label: '10% 밝게', hex: '#c8e6c9', text: '#2b303a' },
+    { label: '기본 톤', hex: '#a5d6a7', text: '#2b303a' },
+    { label: '10% 어둡게', hex: '#2e7d32', text: '#ffffff' },
+    { label: '20% 어둡게', hex: '#005005', text: '#ffffff' } ] },
+  blue: { name: '파랑 계열', shades: [
+    { label: '매우 밝게', hex: '#e3f2fd', text: '#2b303a' },
+    { label: '10% 밝게', hex: '#bbdefb', text: '#2b303a' },
+    { label: '기본 톤', hex: '#90caf9', text: '#2b303a' },
+    { label: '10% 어둡게', hex: '#1565c0', text: '#ffffff' },
+    { label: '20% 어둡게', hex: '#003c8f', text: '#ffffff' } ] },
+  indigo: { name: '남색 계열', shades: [
+    { label: '매우 밝게', hex: '#e8eaf6', text: '#2b303a' },
+    { label: '10% 밝게', hex: '#c5cae9', text: '#2b303a' },
+    { label: '기본 톤', hex: '#9fa8da', text: '#2b303a' },
+    { label: '10% 어둡게', hex: '#283593', text: '#ffffff' },
+    { label: '20% 어둡게', hex: '#001064', text: '#ffffff' } ] },
+  violet: { name: '보라 계열', shades: [
+    { label: '매우 밝게', hex: '#f3e5f5', text: '#2b303a' },
+    { label: '10% 밝게', hex: '#e1bee7', text: '#2b303a' },
+    { label: '기본 톤', hex: '#ce93d8', text: '#2b303a' },
+    { label: '10% 어둡게', hex: '#6a1b9a', text: '#ffffff' },
+    { label: '20% 어둡게', hex: '#38006b', text: '#ffffff' } ] }
+};
+
+let currentBgFamily = 'white';
+let currentBgShadeIdx = 0;
+
+function renderBgShades() {
+  const fam = COLOR_FAMILIES[currentBgFamily];
+  const wrap = $('shadeSelectorWrap');
+  const row = $('bgShadeRow');
+  if (fam.shades.length <= 1) {
+    wrap.style.display = 'none';
+    currentBgShadeIdx = 0;
+  } else {
+    wrap.style.display = 'block';
+    $('shadeFamilyLabel').textContent = `${fam.name} — 명도 5단계 선택`;
+    row.innerHTML = '';
+    fam.shades.forEach((sh, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shade-btn';
+      if (idx === currentBgShadeIdx) btn.style.outline = '2px solid #4c749e';
+      btn.style.background = sh.hex;
+      btn.style.color = sh.text;
+      btn.textContent = sh.label;
+      btn.onclick = () => {
+        currentBgShadeIdx = idx;
+        renderBgShades();
+        renderFgShades();
+        render();
+      };
+      row.appendChild(btn);
+    });
+  }
+  const activeShade = fam.shades[currentBgShadeIdx] || fam.shades[0];
+  $('bgColorHint').textContent = `현재 용지 배경: ${fam.name} (${activeShade.label}, ${activeShade.hex.toUpperCase()})`;
+}
+
+document.querySelectorAll('#bgPaletteBase .swatch').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#bgPaletteBase .swatch').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentBgFamily = btn.dataset.family;
+    currentBgShadeIdx = 0;
+    renderBgShades();
+    renderFgShades();
+    render();
+  };
+});
+
+/* 2-1. 글자색 (자동 + 7색 계열 5단계) */
+let currentFgFamily = 'auto';
+let currentFgShadeIdx = 4;
+const FG_FAMILIES = {
+  auto: { name: '자동 (용지색에 맞춤)', shades: [{ label: '자동', hex: null }] },
+  black: { name: '기본 검정', shades: [{ label: '기본', hex: '#2b303a' }] },
+  white: { name: '기본 하양', shades: [{ label: '기본', hex: '#ffffff' }] }
+};
+['red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet'].forEach(k => {
+  FG_FAMILIES[k] = { name: COLOR_FAMILIES[k].name, shades: COLOR_FAMILIES[k].shades.map(s => ({ label: s.label, hex: s.hex })) };
+});
+
+function getTextColor() {
+  const fam = FG_FAMILIES[currentFgFamily];
+  const sh = fam.shades[currentFgShadeIdx] || fam.shades[0];
+  if (sh.hex) return sh.hex;
+  const bg = COLOR_FAMILIES[currentBgFamily];
+  return (bg.shades[currentBgShadeIdx] || bg.shades[0]).text;
+}
+
+function renderFgShades() {
+  const fam = FG_FAMILIES[currentFgFamily];
+  const wrap = $('fgShadeWrap');
+  const row = $('fgShadeRow');
+  if (fam.shades.length <= 1) {
+    wrap.style.display = 'none';
+    currentFgShadeIdx = 0;
+  } else {
+    wrap.style.display = 'block';
+    $('fgShadeLabel').textContent = `${fam.name} — 글자 명도 5단계 선택`;
+    row.innerHTML = '';
+    fam.shades.forEach((sh, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shade-btn';
+      if (idx === currentFgShadeIdx) btn.style.outline = '2px solid #4c749e';
+      const bg = COLOR_FAMILIES[currentBgFamily];
+      btn.style.background = (bg.shades[currentBgShadeIdx] || bg.shades[0]).hex; // 현재 용지색 위에서 미리보기
+      btn.style.color = sh.hex;
+      btn.textContent = sh.label;
+      btn.onclick = () => { currentFgShadeIdx = idx; renderFgShades(); render(); };
+      row.appendChild(btn);
+    });
+  }
+  const sh = fam.shades[currentFgShadeIdx] || fam.shades[0];
+  const where = $('quoteOnly') && $('quoteOnly').checked ? ' · "" 안에만 적용' : '';
+  $('fgColorHint').textContent = (sh.hex
+    ? `현재 글자색: ${fam.name} (${sh.label}, ${sh.hex.toUpperCase()})`
+    : `현재 글자색: 자동 (용지색에 맞춤, ${getTextColor().toUpperCase()})`) + where;
+}
+
+document.querySelectorAll('#fgPaletteBase .swatch').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('#fgPaletteBase .swatch').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFgFamily = btn.dataset.family;
+    currentFgShadeIdx = FG_FAMILIES[currentFgFamily].shades.length > 1 ? 4 : 0; // 기본: 가장 진한 톤
+    renderFgShades();
+    render();
+  };
+});
+
+/* 3. 머리말 / 꼬리말 상태 */
+let headMode = 'pin';
+let footMode = 'pin';
+const headFreeSlots = ['【Ep. {에피소드 명}】', '', '', ''];
+const footFreeSlots = ['@{제작자} 「{캐릭터 챗 제목}」「{분기점}」', '', '', ''];
+
+function setHeadMode(mode) {
+  headMode = mode;
+  $('headModePin').classList.toggle('active', mode === 'pin');
+  $('headModeFree').classList.toggle('active', mode === 'free');
+  $('headPinBox').style.display = mode === 'pin' ? 'block' : 'none';
+  $('headFreeBox').style.display = mode === 'free' ? 'block' : 'none';
+  if (mode === 'free') $('headFreeText').value = headFreeSlots[+$('headFreeSlot').value];
+  render();
+}
+function setFootMode(mode) {
+  footMode = mode;
+  $('footModePin').classList.toggle('active', mode === 'pin');
+  $('footModeFree').classList.toggle('active', mode === 'free');
+  $('footPinBox').style.display = mode === 'pin' ? 'block' : 'none';
+  $('footFreeBox').style.display = mode === 'free' ? 'block' : 'none';
+  if (mode === 'free') $('footFreeText').value = footFreeSlots[+$('footFreeSlot').value];
+  render();
+}
+$('headModePin').onclick = () => setHeadMode('pin');
+$('headModeFree').onclick = () => setHeadMode('free');
+$('footModePin').onclick = () => setFootMode('pin');
+$('footModeFree').onclick = () => setFootMode('free');
+
+$('headFreeSlot').onchange = () => { $('headFreeText').value = headFreeSlots[+$('headFreeSlot').value]; render(); };
+$('headFreeText').oninput = () => { headFreeSlots[+$('headFreeSlot').value] = $('headFreeText').value; render(); };
+$('footFreeSlot').onchange = () => { $('footFreeText').value = footFreeSlots[+$('footFreeSlot').value]; render(); };
+$('footFreeText').oninput = () => { footFreeSlots[+$('footFreeSlot').value] = $('footFreeText').value; render(); };
+
+/* 꼬리말 고정핀 로컬 저장 */
+const pinKey = 'extractToolFooterPinsV2';
+let footerPins = [null, null, null, null];
+try {
+  const stored = JSON.parse(localStorage.getItem(pinKey));
+  if (Array.isArray(stored)) footerPins = [0, 1, 2, 3].map(i => stored[i] || null);
+} catch (e) {}
+let selectedPin = 0;
+
+function paintFootPins() {
+  document.querySelectorAll('#footPinSlots button').forEach((b, i) => {
+    const p = footerPins[i];
+    b.textContent = p ? `📌 핀${i + 1}: ${[p.creator, p.branch].filter(Boolean).join(' · ') || p.chatTitle || '미지정'}` : `📌 핀${i + 1} · 비어있음`;
+    b.classList.toggle('active', i === selectedPin);
+  });
+}
+document.querySelectorAll('#footPinSlots button').forEach((b, i) => {
+  b.onclick = () => {
+    selectedPin = i;
+    const p = footerPins[i];
+    if (p) {
+      $('creator').value = p.creator || '';
+      $('chatTitle').value = p.chatTitle || '';
+      $('branch').value = p.branch || '';
+    }
+    paintFootPins();
+    render();
+  };
+});
+$('saveFootPinBtn').onclick = () => {
+  const creator = $('creator').value.trim();
+  const chatTitle = $('chatTitle').value.trim();
+  const branch = $('branch').value.trim();
+  if (!creator && !chatTitle && !branch) {
+    alert('제작자명, 캐릭터 챗 제목, 분기점 중 하나 이상을 먼저 입력해 주세요.');
+    return;
+  }
+  footerPins[selectedPin] = { creator, chatTitle, branch };
+  try { localStorage.setItem(pinKey, JSON.stringify(footerPins)); } catch (e) {}
+  paintFootPins();
+  $('toolState').textContent = `📌 꼬리말 고정핀 ${selectedPin + 1}에 저장되었습니다.`;
+};
+paintFootPins();
+
+/* 4. 텍스트 정제 (② 이미지 링크 제거 → ③ 마크다운 문법 제거) */
+function removeImageLinks(s) {
+  return s
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, '')                       // ![alt](url)
+    .replace(/\[([^\]]*)\]\((?:https?:\/\/|www\.)[^)]*\)/g, '$1') // [글자](링크) → 글자
+    .replace(/<img[^>]*>/gi, '')
+    .replace(/<a[^>]*>([\s\S]*?)<\/a>/gi, '$1')
+    .replace(/(?:https?:\/\/|www\.)[^\s)"”]+/gi, '');
+}
+
+function removeMarkdown(s) {
+  return s
+    .replace(/^[ \t]*(`{3,}|~{3,}).*$/gm, '')          // 코드 블록 울타리 ``` ~~~
+    .replace(/^[ \t]*([-*_])[ \t]*(?:\1[ \t]*){2,}$/gm, '') // 구분선 --- *** ___
+    .replace(/^[ \t]*#{1,6}[ \t]*/gm, '')             // 제목 # ## ###
+    .replace(/^[ \t]*(?:>[ \t]?)+/gm, '')              // 인용 >
+    .replace(/^([ \t]*)[-+*][ \t]+(?:\[[ xX]\][ \t]+)?/gm, '$1') // 목록 - * + / 체크박스
+    .replace(/^\|?[ \t]*:?-{3,}:?[ \t]*(?:\|[ \t]*:?-{3,}:?[ \t]*)*\|?[ \t]*$/gm, '') // 표 구분줄
+    .replace(/~~/g, '')                                 // 취소선
+    .replace(/`+/g, '')                                 // 인라인 코드
+    .replace(/\*+/g, '')                                // 굵게/기울임 *
+    .replace(/(^|[^\w가-힣])_{1,3}(?=\S)([^_\n]*?\S)_{1,3}(?![\w가-힣])/g, '$1$2') // _기울임_ __굵게__
+    .replace(/(^|\s)#+(?=\s|$)/g, '$1');                // 홀로 남은 #
+}
+
+function cleanSegment(s) {
+  if ($('cleanImages').checked) s = removeImageLinks(s);
+  if ($('cleanMarkdown').checked) s = removeMarkdown(s);
+  return s;
+}
+
+function cleanText(s) {
+  s = cleanSegment(s.replace(/\r\n?/g, '\n'));  // ② ③
+  s = applyWordOps(s);                           // ⑥ ⑦
+  s = applySpeaker(s);                           // ④
+  return s
+    .replace(/[ \t]{2,}/g, ' ')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+/* ---------- 인물 / 단어 설정 (브라우저에 자동 저장) ---------- */
+const PREF_KEY = 'extractToolPrefsV1';
+const prefs = {
+  persons: [0, 1, 2].map(() => ({ name: '', fam: null, shade: 3 })),
+  speakerName: '', speakerSep: '｜',
+  words: ['', '', '', ''],
+  reps: [0, 1, 2, 3].map(() => ({ from: '', to: '' })),
+  opts: { optSpeaker: false, optPersonColor: false, optWordRemove: false, optWordReplace: false }
+};
+try {
+  const st = JSON.parse(localStorage.getItem(PREF_KEY));
+  if (st) {
+    if (Array.isArray(st.persons)) st.persons.slice(0, 3).forEach((p, i) => Object.assign(prefs.persons[i], p));
+    if (typeof st.speakerName === 'string') prefs.speakerName = st.speakerName;
+    if (typeof st.speakerSep === 'string') prefs.speakerSep = st.speakerSep;
+    if (Array.isArray(st.words)) st.words.slice(0, 4).forEach((w, i) => (prefs.words[i] = w || ''));
+    if (Array.isArray(st.reps)) st.reps.slice(0, 4).forEach((r, i) => Object.assign(prefs.reps[i], r));
+    if (st.opts) Object.assign(prefs.opts, st.opts);
+  }
+} catch (e) {}
+function savePrefs() { try { localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); } catch (e) {} }
+
+function escapeRe(x) { return x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+/* 보호해야 할 인물 이름 (④ 인물 구분 이름 + ⑤ 인물 1~3) */
+function knownNames() {
+  const names = [prefs.speakerName, ...prefs.persons.map(p => p.name)]
+    .map(n => (n || '').trim()).filter(Boolean);
+  return [...new Set(names)].sort((a, b) => b.length - a.length);
+}
+
+function applyWordOps(s) {
+  const doDel = $('optWordRemove').checked;
+  const doRep = $('optWordReplace').checked;
+  if (!doDel && !doRep) return s;
+  const names = knownNames();
+  // 인물 이름을 임시 기호로 바꿔서 제거·대체 대상에서 빼기
+  names.forEach((n, i) => { s = s.split(n).join(String.fromCharCode(0xE100 + i)); });
+  if (doDel) {
+    prefs.words.map(w => (w || '').trim()).filter(w => w && !names.includes(w))
+      .forEach(w => { s = s.split(w).join(''); });
+  }
+  if (doRep) {
+    prefs.reps.filter(r => (r.from || '').trim() && !names.includes(r.from.trim()))
+      .forEach(r => { s = s.split(r.from.trim()).join(r.to || ''); });
+  }
+  names.forEach((n, i) => { s = s.split(String.fromCharCode(0xE100 + i)).join(n); });
+  // 단어가 빠진 자리의 공백 정리
+  return s.replace(/[ \t]{2,}/g, ' ').replace(/[ \t]+([,.!?。？！])/g, '$1');
+}
+
+/* ④ "대사"만 있는 줄 → 인물명｜"대사" */
+function applySpeaker(s) {
+  const name = prefs.speakerName.trim();
+  if (!$('optSpeaker').checked || !name) return s;
+  return s.split('\n').map(line =>
+    /^\s*(?:"[^"]*"|“[^”]*”)\s*$/.test(line) ? `${name}${prefs.speakerSep}${line.trim()}` : line
+  ).join('\n');
+}
+
+/* 줄 앞의 '이름｜' 또는 '이름 "' 로 인물 1~3 판별 */
+function personIndexOf(line) {
+  for (let i = 0; i < 3; i++) {
+    const n = (prefs.persons[i].name || '').trim();
+    if (!n) continue;
+    if (new RegExp('^\\s*' + escapeRe(n) + '\\s*(?:[｜|:：]|(?=["“]))').test(line)) return i;
+  }
+  return -1;
+}
+
+function personColor(i) {
+  const p = prefs.persons[i];
+  if (!p || !p.fam || !FG_FAMILIES[p.fam]) return null;
+  const fam = FG_FAMILIES[p.fam];
+  return (fam.shades[p.shade] || fam.shades[0]).hex;
+}
+
+function applyPlaceholders(tpl) {
+  return (tpl || '')
+    .split('{에피소드 명}').join($('episode').value)
+    .split('{제작자}').join($('creator').value)
+    .split('{캐릭터 챗 제목}').join($('chatTitle').value)
+    .split('{분기점}').join($('branch').value)
+    // 비어 있는 항목 정리: 「」 / [] / 단독 @ / 남는 구분 기호
+    .replace(/「\s*」|\[\s*\]/g, '')
+    .replace(/@(?=\s|$)/g, '')
+    .replace(/\s*([-|])\s*(?:[-|]\s*)+/g, ' $1 ')
+    .replace(/^\s*[-|]\s+|\s+[-|]\s*$/g, '')
+    .replace(/\s{2,}/g, ' ');
+}
+function getHeadText() {
+  const tpl = headMode === 'pin' ? $('headPinStyle').value : headFreeSlots[+$('headFreeSlot').value];
+  return applyPlaceholders(tpl).trim();
+}
+function getFootText() {
+  const tpl = footMode === 'pin' ? $('footPinStyle').value : footFreeSlots[+$('footFreeSlot').value];
+  return applyPlaceholders(tpl).trim();
+}
+
+/* 5. 페이지 분할 (토큰 기준 → 실제 용지 높이 기준으로 한 번 더 분할) */
+let allPages = [''];
+let pageHtmlOverrides = {};
+let currentPage = 0;
+
+function estimateTokens(text) {
+  let n = 0;
+  for (const ch of text) {
+    if (/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(ch)) n += 1.5;
+    else if (/[A-Za-z0-9]/.test(ch)) n += 0.28;
+    else if (/\s/.test(ch)) n += 0.12;
+    else n += 0.5;
+  }
+  return Math.ceil(n);
+}
+
+function escapeHtml(s) {
+  return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+/* 따옴표 "…" / “…” 구간을 span.q 로 감싸서 글자색을 따로 줄 수 있게 함 */
+function wrapQuotes(p) {
+  let out = '', last = 0;
+  p.replace(/"[^"]*"|“[^”]*”/g, (m, idx) => {
+    out += escapeHtml(p.slice(last, idx)) + `<span class="q">${escapeHtml(m)}</span>`;
+    last = idx + m.length;
+    return m;
+  });
+  return out + escapeHtml(p.slice(last));
+}
+function lineToHtml(line) {
+  const idx = personIndexOf(line);
+  const html = wrapQuotes(line);
+  return idx >= 0 ? `<span class="who who-${idx + 1}">${html}</span>` : html;
+}
+function textToHtml(txt) {
+  return txt
+    .split(/\n\s*\n/)
+    .map(p => `<p>${p.split('\n').map(lineToHtml).join('<br>')}</p>`)
+    .join('');
+}
+
+/* 본문 영역(실제 용지 크기)에 글자가 넘치는지 측정 */
+function overflows(txt) {
+  const body = $('bodyPreview');
+  body.innerHTML = textToHtml(txt);
+  return body.scrollHeight > body.clientHeight + 1;
+}
+
+/* 문장 단위로 나누기: . ! ? 。 (뒤에 붙은 따옴표·괄호 포함) 다음 공백에서 끊음.
+   3.5 처럼 공백 없이 이어지는 숫자는 끊지 않음 */
+function splitSentences(para) {
+  const out = [];
+  const re = /(?<=[.!?。？！]["”’'」』)\]]*)\s+/g;
+  let last = 0;
+  for (const m of para.matchAll(re)) {
+    const end = m.index + m[0].length;
+    out.push(para.slice(last, end));
+    last = end;
+  }
+  if (last < para.length) out.push(para.slice(last));
+  return out.filter(x => x.trim());
+}
+
+function pageText(paras) {
+  return paras.map(p => p.trim()).filter(Boolean).join('\n\n');
+}
+
+/* 용지 높이 + 최대 토큰 안에 들어가는지 */
+function makeFits(limit) {
+  const measurable = $('bodyPreview').clientHeight >= 20;
+  return paras => {
+    const t = pageText(paras);
+    if (estimateTokens(t) > limit) return false;
+    return measurable ? !overflows(t) : true;
+  };
+}
+
+/* 글을 문단 → 문장 순서로 용지에 채워 넣고, 넘치면 다음 장에서 이어서 배치 */
+function flowPages(text, limit) {
+  if (!text) return [''];
+  const fits = makeFits(limit);
+  const pages = [];
+  let cur = []; // 현재 장의 문단들
+
+  const flush = () => {
+    const t = pageText(cur);
+    if (t) pages.push(t);
+    cur = [];
+  };
+
+  for (const para of text.split(/\n\s*\n/)) {
+    let newPara = true;
+    for (const sent of splitSentences(para)) {
+      // 1) 현재 장에 이 문장을 이어 붙여 보기
+      const cand = cur.slice();
+      if (newPara || !cand.length) cand.push(sent);
+      else cand[cand.length - 1] += sent;
+      if (fits(cand)) { cur = cand; newPara = false; continue; }
+
+      // 2) 안 들어가면 현재 장을 마감하고 다음 장 첫머리에 배치 (문단은 이어짐)
+      if (pageText(cur)) {
+        flush();
+        if (fits([sent])) { cur = [sent]; newPara = false; continue; }
+      }
+
+      // 3) 한 문장이 빈 용지 한 장보다 길면 어쩔 수 없이 단어 단위로 나눔
+      let rest = sent;
+      while (rest.trim()) {
+        if (fits([rest])) { cur = [rest]; break; }
+        const parts = rest.split(/(\s+)/);
+        let lo = 1, hi = parts.length - 1, best = 1;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          if (fits([parts.slice(0, mid).join('')])) { best = mid; lo = mid + 1; }
+          else hi = mid - 1;
+        }
+        pages.push(parts.slice(0, best).join('').trim());
+        rest = parts.slice(best).join('');
+      }
+      newPara = false;
+    }
+  }
+  flush();
+  return pages.length ? pages : [''];
+}
+
+/* 6. 발췌 원문 편집 도구 */
+let activeTool = null;
+function setTool(tool) {
+  activeTool = tool;
+  $('eraserTool').classList.toggle('active', tool === 'erase');
+  $('highlightTool').classList.toggle('active', tool === 'glue');
+  $('toolState').textContent =
+    tool === 'erase' ? '취소선 모드: 드래그한 원문은 결과에서 제외됩니다. (모바일은 선택 후 [선택 적용])' :
+    tool === 'glue' ? '풀칠 모드: 칠한 구간의 줄바꿈을 없애 앞뒤와 한 문장·한 문단으로 잇습니다. 취소선 위에 칠하면 지운 자리가 자연스럽게 붙습니다.' :
+    '도구를 선택한 뒤 아래 원문 글자를 드래그하세요.';
+}
+$('eraserTool').onclick = () => setTool(activeTool === 'erase' ? null : 'erase');
+$('highlightTool').onclick = () => setTool(activeTool === 'glue' ? null : 'glue');
+$('toolDone').onclick = () => {
+  setTool(null);
+  const s = window.getSelection();
+  if (s) s.removeAllRanges();
+  $('toolState').textContent = '✓ 도구 해제됨';
+};
+
+let savedSourceRange = null;
+function applySourceFormat(fromButton) {
+  const sel = window.getSelection();
+  if (!activeTool) {
+    if (fromButton) $('toolState').textContent = '먼저 취소선 또는 배경색 도구를 선택하세요.';
+    return;
+  }
+  let range = null;
+  if (sel && sel.rangeCount && !sel.isCollapsed && $('source').contains(sel.getRangeAt(0).commonAncestorContainer)) {
+    range = sel.getRangeAt(0);
+  } else if (fromButton && savedSourceRange && !savedSourceRange.collapsed && $('source').contains(savedSourceRange.commonAncestorContainer)) {
+    range = savedSourceRange;
+  }
+  if (!range) {
+    if (fromButton) $('toolState').textContent = '원문에서 적용할 글자를 먼저 선택하세요.';
+    return;
+  }
+  savedSourceRange = null;
+
+  const span = document.createElement('span');
+  if (activeTool === 'erase') {
+    span.dataset.omit = 'true';
+  } else {
+    span.style.backgroundColor = $('toolColor').value;
+    span.dataset.glue = 'true';
+  }
+  try {
+    range.surroundContents(span);
+  } catch (e) {
+    const frag = range.extractContents();
+    span.appendChild(frag);
+    range.insertNode(span);
+  }
+  if (sel) sel.removeAllRanges();
+  pageHtmlOverrides = {};
+  render();
+}
+// PC: 마우스로 드래그를 끝내면 바로 적용 / 모바일: 선택 후 [선택 적용] 버튼
+$('source').addEventListener('mouseup', () => setTimeout(() => applySourceFormat(false), 30));
+$('source').addEventListener('keyup', e => { if (e.shiftKey) setTimeout(() => applySourceFormat(false), 30); });
+$('toolApply').addEventListener('mousedown', e => e.preventDefault());
+$('toolApply').onclick = () => applySourceFormat(true);
+
+/* 붙여넣기는 서식 없는 텍스트로 (외부 HTML 스타일이 섞여 깨지는 것 방지) */
+$('source').addEventListener('paste', e => {
+  const text = (e.clipboardData || window.clipboardData)?.getData('text/plain');
+  if (text == null) return;
+  e.preventDefault();
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount) return;
+  const range = sel.getRangeAt(0);
+  range.deleteContents();
+  const node = document.createTextNode(text);
+  range.insertNode(node);
+  range.setStartAfter(node);
+  range.collapse(true);
+  sel.removeAllRanges();
+  sel.addRange(range);
+  pageHtmlOverrides = {};
+  currentPage = 0;
+  render();
+});
+
+function getSourcePlainText() {
+  const clone = $('source').cloneNode(true);
+  // 취소선 안쪽에 풀칠한 경우: 취소선 구간 전체를 "빈 풀칠"로 바꿔서 앞뒤가 이어지게
+  clone.querySelectorAll('[data-omit="true"]').forEach(el => {
+    if (el.querySelector('[data-glue="true"]')) el.replaceWith('\uE000\uE001');
+  });
+  clone.querySelectorAll('[data-glue="true"]').forEach(el => {
+    el.prepend('\uE000');
+    el.append('\uE001');
+  });
+  clone.querySelectorAll('[data-omit="true"]').forEach(el => el.remove());
+  // innerText는 화면에 붙어있지 않은 노드에서 줄바꿈을 잃으므로 직접 변환
+  clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+  clone.querySelectorAll('div, p').forEach(el => el.prepend('\n'));
+  let t = (clone.textContent || '').replace(/\u00a0/g, ' ').replace(/^\n/, '');
+  // 풀칠 구간: 안쪽 줄바꿈 → 띄어쓰기, 앞뒤 공백·줄바꿈도 한 칸으로 합쳐 같은 문단으로 이음
+  t = t.replace(/([ \t\n]*)\uE000([\s\S]*?)\uE001([ \t\n]*)/g, (m, a, inner, b) => {
+    const mid = inner.replace(/\s+/g, ' ').trim();
+    return (a ? ' ' : '') + mid + (b ? ' ' : '');
+  });
+  return t.replace(/[\uE000\uE001]/g, '');
+}
+
+/* 7. 변환 내용 서식 도구 (선택 영역을 기억해 두었다가 적용) */
+let savedPreviewRange = null;
+document.addEventListener('selectionchange', () => {
+  const sel = window.getSelection();
+  if (!sel || !sel.rangeCount || sel.isCollapsed) return;
+  const r = sel.getRangeAt(0);
+  if ($('bodyPreview').contains(r.commonAncestorContainer)) savedPreviewRange = r.cloneRange();
+  if ($('source').contains(r.commonAncestorContainer)) savedSourceRange = r.cloneRange();
+});
+// 버튼을 누를 때 선택이 풀리지 않게 함
+document.querySelectorAll('.preview-toolbar button').forEach(b =>
+  b.addEventListener('mousedown', e => e.preventDefault())
+);
+
+function applyPreviewInlineFormat(type) {
+  const sel = window.getSelection();
+  let range = null;
+  if (sel && sel.rangeCount && !sel.isCollapsed && $('bodyPreview').contains(sel.getRangeAt(0).commonAncestorContainer)) {
+    range = sel.getRangeAt(0);
+  } else if (savedPreviewRange && !savedPreviewRange.collapsed && $('bodyPreview').contains(savedPreviewRange.commonAncestorContainer)) {
+    range = savedPreviewRange;
+  }
+  if (!range) {
+    alert('미리보기 용지 본문에서 서식을 적용할 글자를 드래그해 선택해 주세요.');
+    return;
+  }
+
+  if (type === 'clear') {
+    const frag = range.extractContents();
+    const textNode = document.createTextNode(frag.textContent);
+    range.insertNode(textNode);
+    // 서식 span 안에서 지운 경우 바깥으로 꺼내기
+    let parent = textNode.parentElement;
+    while (parent && parent !== $('bodyPreview') && /fmt-/.test(parent.className)) {
+      const after = parent.cloneNode(false);
+      while (textNode.nextSibling) after.appendChild(textNode.nextSibling);
+      parent.after(textNode);
+      if (after.textContent) textNode.after(after);
+      if (!parent.textContent) parent.remove();
+      parent = textNode.parentElement;
+    }
+  } else {
+    const span = document.createElement('span');
+    if (type === 'underline') span.className = 'fmt-underline';
+    if (type === 'bold') span.className = 'fmt-bold';
+    if (type === 'mark') {
+      span.className = 'fmt-highlight';
+      span.style.backgroundColor = $('markColor').value;
+      span.style.color = '#1e242c';
+    }
+    try {
+      range.surroundContents(span);
+    } catch (e) {
+      const frag = range.extractContents();
+      span.appendChild(frag);
+      range.insertNode(span);
+    }
+  }
+  if (sel) sel.removeAllRanges();
+  savedPreviewRange = null;
+  pageHtmlOverrides[currentPage] = $('bodyPreview').innerHTML;
+}
+
+$('btnUnderline').onclick = () => applyPreviewInlineFormat('underline');
+$('btnBold').onclick = () => applyPreviewInlineFormat('bold');
+$('btnMark').onclick = () => applyPreviewInlineFormat('mark');
+$('btnClearFmt').onclick = () => applyPreviewInlineFormat('clear');
+$('bodyPreview').addEventListener('input', () => {
+  pageHtmlOverrides[currentPage] = $('bodyPreview').innerHTML;
+});
+
+/* 8. 용지 크기 / 축소 미리보기 */
+function getPaperDimensions() {
+  const sizeKey = $('paperSize').value;
+  const orient = $('paperOrient').value;
+  $('customDimRow').style.display = sizeKey === 'CUSTOM' ? 'grid' : 'none';
+
+  let w, h, label;
+  if (sizeKey === 'CUSTOM') {
+    w = Math.min(4000, Math.max(400, Number($('customW').value) || 1080));
+    h = Math.min(4000, Math.max(400, Number($('customH').value) || 1080));
+    label = '사용자 지정';
+  } else {
+    ({ w, h, label } = PAPER_SIZES[sizeKey]);
+  }
+
+  if (orient === 'landscape') {
+    if (w < h) [w, h] = [h, w];
+    label += ' 가로';
+  } else if (orient === 'square') {
+    const side = Math.min(w, h);
+    w = side; h = side;
+    label += ' 정사각형';
+  } else {
+    if (w > h) [w, h] = [h, w];
+    label += ' 세로';
+  }
+  return { w, h, label };
+}
+
+function updatePreviewScale() {
+  const { w, h, label } = getPaperDimensions();
+  const wrap = $('previewWrap');
+  const cs = getComputedStyle(wrap);
+  const availW = wrap.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const availH = wrap.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (availW <= 0 || availH <= 0) return;
+  // 가로·세로 중 더 빡빡한 쪽에 맞춰 용지 전체가 영역 안에 들어가도록 축소
+  const scale = Math.min(availW / w, availH / h, 1);
+  const scaler = $('paperScaler');
+  scaler.style.width = Math.floor(w * scale) + 'px';
+  scaler.style.height = Math.floor(h * scale) + 'px';
+  $('paper').style.transform = `scale(${scale})`;
+  $('paperSpecLabel').textContent = `${label} (${w}×${h}px · ${Math.round(scale * 100)}% 축소 미리보기)`;
+}
+
+function applyPaperStyle() {
+  const { w, h } = getPaperDimensions();
+  const paper = $('paper');
+  const fam = COLOR_FAMILIES[currentBgFamily];
+  const shade = fam.shades[currentBgShadeIdx] || fam.shades[0];
+
+  paper.style.width = w + 'px';
+  paper.style.height = h + 'px';
+  paper.style.backgroundColor = shade.hex;
+  const bgShade = COLOR_FAMILIES[currentBgFamily].shades[currentBgShadeIdx] || COLOR_FAMILIES[currentBgFamily].shades[0];
+  if ($('quoteOnly').checked) {
+    // 글자색은 따옴표 안에만, 나머지는 용지색에 맞춘 기본색
+    paper.style.color = bgShade.text;
+    paper.style.setProperty('--quote-color', getTextColor());
+  } else {
+    paper.style.color = getTextColor();
+    paper.style.setProperty('--quote-color', 'inherit');
+  }
+  paper.classList.toggle('quote-only', $('quoteOnly').checked);
+  const personOn = $('optPersonColor').checked;
+  for (let i = 0; i < 3; i++) {
+    const c = personOn ? personColor(i) : null;
+    paper.classList.toggle(`pc-${i + 1}`, !!c);
+    if (c) paper.style.setProperty(`--p${i + 1}-color`, c);
+  }
+
+  const num = id => Math.max(0, Number($(id).value) || 0);
+  paper.style.padding = `${num('marginTop')}px ${num('marginRight')}px ${num('marginBottom')}px ${num('marginLeft')}px`;
+  $('headPreview').style.marginBottom = num('headGap') + 'px';
+  $('footPreview').style.marginTop = num('footGap') + 'px';
+
+  paper.style.fontFamily = $('fontFamily').value;
+  paper.style.fontSize = (Number($('fontSize').value) || 14) + 'pt';
+  paper.style.lineHeight = (Number($('lineHeight').value) || 175) / 100;
+  paper.style.letterSpacing = (Number($('letterSpace').value) || 0) + 'pt';
+  paper.style.textAlign = $('align').value;
+  paper.style.setProperty('--para-gap', num('paraGap') + 'pt');
+
+  updatePreviewScale();
+}
+
+/* 9. 전체 렌더링 */
+function render() {
+  const raw = $('source').innerText || '';
+  const cleaned = cleanText(getSourcePlainText());
+  const headTxt = getHeadText();
+  const footTxt = getFootText();
+
+  $('headPreview').textContent = headTxt;
+  $('headPreview').style.display = headTxt ? 'block' : 'none';
+  $('footPreview').textContent = footTxt;
+  $('footPreview').style.display = footTxt ? 'block' : 'none';
+
+  // 서식을 먼저 적용해야 본문 높이를 정확히 측정할 수 있음
+  applyPaperStyle();
+
+  const limit = Math.max(100, Number($('pageTokenLimit').value) || 800);
+  allPages = flowPages(cleaned, limit);
+  currentPage = Math.min(currentPage, Math.max(0, allPages.length - 1));
+
+  const body = $('bodyPreview');
+  if (pageHtmlOverrides[currentPage] !== undefined) {
+    body.innerHTML = pageHtmlOverrides[currentPage];
+  } else {
+    const pageTxt = allPages[currentPage] || '';
+    body.innerHTML = pageTxt
+      ? textToHtml(pageTxt)
+      : '<p style="opacity:0.45;">원문을 입력하면 정리된 발췌본이 축소된 가상 용지에 표시됩니다.</p>';
+  }
+
+  const total = Math.max(1, allPages.length);
+  $('pageIndicator').textContent = `${currentPage + 1} / ${total}`;
+  $('prevPage').disabled = currentPage <= 0;
+  $('nextPage').disabled = currentPage >= total - 1;
+
+  const usedTokens = estimateTokens(allPages[currentPage] || '');
+  $('pageTokenLabel').textContent = `약 ${usedTokens} / ${limit} 토큰`;
+  $('sourceCount').textContent = `원문 ${raw.trim().length.toLocaleString()}자`;
+  $('resultCount').textContent = `변환 결과 ${cleaned.length.toLocaleString()}자 (총 ${total}장)`;
+  if (!$('pngSaveBtn').disabled) $('pngSaveBtn').textContent = `현재 ${currentPage + 1}장 PNG 저장`;
+}
+
+/* 이벤트 바인딩 */
+// 긴 원문에서 타이핑할 때마다 다시 배치하면 느려지므로 잠깐 멈췄을 때 계산
+let sourceTimer = null;
+$('source').addEventListener('input', () => {
+  pageHtmlOverrides = {};
+  currentPage = 0;
+  clearTimeout(sourceTimer);
+  sourceTimer = setTimeout(render, 150);
+});
+$('prevPage').onclick = () => { if (currentPage > 0) { currentPage--; render(); } };
+$('nextPage').onclick = () => { if (currentPage < allPages.length - 1) { currentPage++; render(); } };
+
+const FREE_IDS = ['headFreeSlot', 'headFreeText', 'footFreeSlot', 'footFreeText', 'quoteOnly', 'quoteOnlyMirror'];
+// 글자색 "" 안에만 적용: 두 체크박스 연동, 미리보기에서 넣은 서식은 유지
+function setQuoteOnly(on) {
+  $('quoteOnly').checked = on;
+  $('quoteOnlyMirror').checked = on;
+  renderFgShades();
+  render();
+}
+$('quoteOnly').addEventListener('change', () => setQuoteOnly($('quoteOnly').checked));
+$('quoteOnlyMirror').addEventListener('change', () => setQuoteOnly($('quoteOnlyMirror').checked));
+document.querySelectorAll('#panelSettings input, #panelSettings select').forEach(el => {
+  if (FREE_IDS.includes(el.id)) return;
+  if (/^(personName|speaker|wordDel|repFrom|repTo|optSpeaker|optPersonColor|optWordRemove|optWordReplace)/.test(el.id)) return; // 아래 bindPref 에서 처리
+  const handler = () => {
+    // 쪽 나눔에 영향을 주는 설정이 바뀌면 미리보기에서 손댄 서식은 초기화
+    pageHtmlOverrides = {};
+    render();
+  };
+  el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', handler);
+});
+
+let resizeTimer = null;
+const onResize = () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(updatePreviewScale, 60); };
+window.addEventListener('resize', onResize);
+if (window.ResizeObserver) new ResizeObserver(onResize).observe($('previewWrap'));
+
+/* ---------- 정제 옵션 ④~⑦ 화면 연결 ---------- */
+let activePerson = null;
+const PERSON_FAMS = ['black', 'white', 'red', 'orange', 'yellow', 'green', 'blue', 'indigo', 'violet'];
+
+function renderPersonUI() {
+  document.querySelectorAll('.person-btn').forEach(b =>
+    b.classList.toggle('active', +b.dataset.idx === activePerson));
+  for (let i = 0; i < 3; i++) {
+    const c = personColor(i);
+    $('personChip' + i).style.background = c || '';
+  }
+  // 색 위에 인물 번호 표시
+  document.querySelectorAll('#personPalette .swatch').forEach(sw => {
+    sw.querySelector('.badge-n')?.remove();
+    const nums = prefs.persons.map((p, i) => (p.fam === sw.dataset.family ? i + 1 : 0)).filter(Boolean);
+    if (nums.length) {
+      const b = document.createElement('span');
+      b.className = 'badge-n';
+      b.textContent = nums.join('·');
+      sw.appendChild(b);
+    }
+    sw.classList.toggle('active', activePerson !== null && prefs.persons[activePerson].fam === sw.dataset.family);
+  });
+  // 선택한 인물의 명도 5단계
+  const row = $('personShadeRow');
+  const p = activePerson !== null ? prefs.persons[activePerson] : null;
+  if (p && p.fam && FG_FAMILIES[p.fam].shades.length > 1) {
+    row.style.display = 'grid';
+    row.innerHTML = '';
+    const bg = COLOR_FAMILIES[currentBgFamily];
+    FG_FAMILIES[p.fam].shades.forEach((sh, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'shade-btn';
+      if (idx === p.shade) btn.style.outline = '2px solid #4c749e';
+      btn.style.background = (bg.shades[currentBgShadeIdx] || bg.shades[0]).hex;
+      btn.style.color = sh.hex;
+      btn.textContent = sh.label;
+      btn.onclick = () => { p.shade = idx; savePrefs(); renderPersonUI(); render(); };
+      row.appendChild(btn);
+    });
+  } else {
+    row.style.display = 'none';
+  }
+  const hint = $('personHint');
+  if (activePerson === null) {
+    hint.textContent = '이름을 입력하고 [인물] 버튼을 누른 뒤 색을 누르면 지정됩니다. \'이름｜"대사"\' 줄에 적용됩니다.';
+  } else {
+    const nm = prefs.persons[activePerson].name.trim() || `인물${activePerson + 1}`;
+    hint.textContent = `[인물${activePerson + 1}: ${nm}] 선택됨 — 위 색을 누르면 지정됩니다. 옆 칸을 누르면 색이 해제됩니다.`;
+  }
+  if (typeof paintFoldBadges === 'function') paintFoldBadges();
+  ['speakerBox', 'personBox', 'wordRemoveBox', 'wordReplaceBox'].forEach((id, k) => {
+    const opt = ['optSpeaker', 'optPersonColor', 'optWordRemove', 'optWordReplace'][k];
+    $(id).classList.toggle('off', !$(opt).checked);
+  });
+  // 인물 이름과 같은 단어는 무시된다는 안내
+  const names = knownNames();
+  const ignoredDel = prefs.words.map(w => (w || '').trim()).filter(w => w && names.includes(w));
+  $('wordDelHint').textContent = ignoredDel.length
+    ? `인물 이름과 같아 제외됨: ${ignoredDel.join(', ')}`
+    : '인물 이름(④·⑤)은 제거되지 않도록 보호됩니다.';
+  const ignoredRep = prefs.reps.map(r => (r.from || '').trim()).filter(w => w && names.includes(w));
+  $('wordRepHint').textContent = ignoredRep.length
+    ? `인물 이름과 같아 제외됨: ${ignoredRep.join(', ')}`
+    : '인물 이름(④·⑤)은 바뀌지 않도록 보호됩니다.';
+}
+
+document.querySelectorAll('.person-btn').forEach(b => {
+  b.onclick = () => {
+    const i = +b.dataset.idx;
+    activePerson = activePerson === i ? null : i;
+    renderPersonUI();
+  };
+});
+document.querySelectorAll('#personPalette .swatch').forEach(sw => {
+  sw.onclick = () => {
+    if (activePerson === null) {
+      $('personHint').textContent = '먼저 [인물1]~[인물3] 버튼 중 하나를 눌러 주세요.';
+      return;
+    }
+    const p = prefs.persons[activePerson];
+    p.fam = sw.dataset.family;
+    p.shade = FG_FAMILIES[p.fam].shades.length > 1 ? 3 : 0; // 기본: 10% 어둡게 (읽기 좋은 톤)
+    $('optPersonColor').checked = true;
+    prefs.opts.optPersonColor = true;
+    savePrefs();
+    renderPersonUI();
+    render();
+  };
+});
+[0, 1, 2].forEach(i => {
+  $('personChip' + i).onclick = () => {
+    prefs.persons[i].fam = null;
+    savePrefs(); renderPersonUI(); render();
+  };
+});
+
+/* 입력칸 ↔ 저장값 */
+function bindPref(id, get, set) {
+  const el = $(id);
+  set(el);
+  el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
+    get(el); savePrefs(); renderPersonUI();
+    pageHtmlOverrides = {};
+    render();
+  });
+}
+[0, 1, 2].forEach(i => bindPref('personName' + i,
+  el => (prefs.persons[i].name = el.value), el => (el.value = prefs.persons[i].name || '')));
+bindPref('speakerName', el => (prefs.speakerName = el.value), el => (el.value = prefs.speakerName));
+bindPref('speakerSep', el => (prefs.speakerSep = el.value), el => (el.value = prefs.speakerSep));
+[0, 1, 2, 3].forEach(i => {
+  bindPref('wordDel' + i, el => (prefs.words[i] = el.value), el => (el.value = prefs.words[i]));
+  bindPref('repFrom' + i, el => (prefs.reps[i].from = el.value), el => (el.value = prefs.reps[i].from || ''));
+  bindPref('repTo' + i, el => (prefs.reps[i].to = el.value), el => (el.value = prefs.reps[i].to || ''));
+});
+['optSpeaker', 'optPersonColor', 'optWordRemove', 'optWordReplace'].forEach(id =>
+  bindPref(id, el => (prefs.opts[id] = el.checked), el => (el.checked = !!prefs.opts[id])));
+renderPersonUI();
+
+/* 접고 펼치기 상태 기억 + 접힌 묶음에 켜진 옵션 수 표시 */
+const FOLD_KEY = 'extractToolFoldsV1';
+let foldState = {};
+try { foldState = JSON.parse(localStorage.getItem(FOLD_KEY)) || {}; } catch (e) {}
+document.querySelectorAll('details.fold').forEach(d => {
+  const k = d.dataset.fold;
+  if (k in foldState) d.open = !!foldState[k];
+  d.addEventListener('toggle', () => {
+    foldState[k] = d.open;
+    try { localStorage.setItem(FOLD_KEY, JSON.stringify(foldState)); } catch (e) {}
+  });
+});
+function paintFoldBadges() {
+  document.querySelectorAll('.fold-on').forEach(sp => {
+    const n = sp.dataset.for.split(',').filter(id => $(id).checked).length;
+    sp.textContent = n ? `${n}개 사용 중` : '';
+  });
+}
+['optSpeaker', 'optPersonColor', 'optWordRemove', 'optWordReplace'].forEach(id =>
+  $(id).addEventListener('change', paintFoldBadges));
+
+/* 모바일형 보기 (PC 웹에서도 모바일과 동일한 1단 배치) */
+const LAYOUT_KEY = 'extractToolStackLayout';
+function setStackLayout(on) {
+  document.body.classList.toggle('stack', on);
+  $('layoutToggle').textContent = on ? '🖥 PC 3단 보기' : '📱 모바일형 보기';
+  $('layoutToggle').classList.toggle('active', on);
+  try { localStorage.setItem(LAYOUT_KEY, on ? '1' : '0'); } catch (e) {}
+  requestAnimationFrame(() => render());
+}
+$('layoutToggle').onclick = () => setStackLayout(!document.body.classList.contains('stack'));
+try { if (localStorage.getItem(LAYOUT_KEY) === '1') setStackLayout(true); } catch (e) {}
+
+/* 10. 저장 */
+function sanitizeFileName(name) {
+  return name.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+}
+function buildBaseFileName() {
+  const ep = sanitizeFileName($('episode').value) || '발췌본';
+  const foot = sanitizeFileName(getFootText()) || '꼬리말없음';
+  return `${ep}_${foot}`;
+}
+function outputFullText() {
+  const body = cleanText(getSourcePlainText());
+  return [getHeadText(), body, getFootText()].filter(Boolean).join('\n\n');
+}
+
+$('copyBtn').onclick = async () => {
+  const text = outputFullText();
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch (e) {
+    // 클립보드 API가 막힌 환경용 대체 복사
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    const ok = document.execCommand('copy');
+    ta.remove();
+    if (!ok) { alert('클립보드 복사가 차단되었습니다. TXT 저장을 이용해 주세요.'); return; }
+  }
+  $('copyBtn').textContent = '복사 완료!';
+  setTimeout(() => ($('copyBtn').textContent = '변환 내용 복사'), 1300);
+};
+
+function downloadHref(href, filename) {
+  const a = document.createElement('a');
+  a.href = href;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+$('txtSaveBtn').onclick = () => {
+  const blob = new Blob(['﻿' + outputFullText()], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  downloadHref(url, `${buildBaseFileName()}.txt`);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+};
+
+async function capturePaperCanvas() {
+  if (typeof html2canvas !== 'function') {
+    throw new Error('이미지 변환 라이브러리(html2canvas)를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.');
+  }
+  if (document.fonts && document.fonts.ready) await document.fonts.ready;
+  const { w, h } = getPaperDimensions();
+  return html2canvas($('paper'), {
+    scale: 2,
+    width: w,
+    height: h,
+    windowWidth: Math.max(w, document.documentElement.clientWidth),
+    windowHeight: Math.max(h, document.documentElement.clientHeight),
+    useCORS: true,
+    backgroundColor: null,
+    logging: false,
+    // 화면의 축소(transform)는 복제본에서만 풀어서 원래 크기로 캡처 (화면은 그대로)
+    onclone: doc => {
+      const p = doc.getElementById('paper');
+      const sc = doc.getElementById('paperScaler');
+      const wrap = doc.getElementById('previewWrap');
+      p.style.transform = 'none';
+      sc.style.width = w + 'px';
+      sc.style.height = h + 'px';
+      sc.style.overflow = 'visible';
+      wrap.style.overflow = 'visible';
+      doc.querySelectorAll('.panel').forEach(el => { el.style.overflow = 'visible'; });
+    }
+  });
+}
+
+function canvasToBlobUrl(canvas) {
+  return new Promise((resolve, reject) => {
+    canvas.toBlob(b => (b ? resolve(URL.createObjectURL(b)) : reject(new Error('이미지 생성 실패'))), 'image/png');
+  });
+}
+
+$('pngSaveBtn').onclick = async () => {
+  const btn = $('pngSaveBtn');
+  btn.disabled = true;
+  btn.textContent = '저장 중...';
+  try {
+    const canvas = await capturePaperCanvas();
+    const suffix = allPages.length > 1 ? `_${currentPage + 1}` : '';
+    const url = await canvasToBlobUrl(canvas);
+    downloadHref(url, `${buildBaseFileName()}${suffix}.png`);
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+  } catch (e) {
+    alert('이미지 저장 중 오류가 발생했습니다: ' + e.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = `현재 ${currentPage + 1}장 PNG 저장`;
+  }
+};
+
+$('pngAllSaveBtn').onclick = async () => {
+  const btn = $('pngAllSaveBtn');
+  const savedPage = currentPage;
+  btn.disabled = true;
+  try {
+    const baseName = buildBaseFileName();
+    const total = allPages.length;
+    for (let i = 0; i < total; i++) {
+      btn.textContent = `저장 중 (${i + 1}/${total})...`;
+      currentPage = i;
+      render();
+      await new Promise(r => setTimeout(r, 80));
+      const canvas = await capturePaperCanvas();
+      const suffix = total > 1 ? `_${i + 1}` : '';
+      const url = await canvasToBlobUrl(canvas);
+      downloadHref(url, `${baseName}${suffix}.png`);
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      await new Promise(r => setTimeout(r, 300));
+    }
+  } catch (e) {
+    alert('전체 이미지 저장 중 오류가 발생했습니다: ' + e.message);
+  } finally {
+    currentPage = savedPage;
+    render();
+    btn.disabled = false;
+    btn.textContent = '모든 이미지 저장';
+  }
+};
+
+$('clearBtn').onclick = () => {
+  if (confirm('입력된 원문과 제목 설정을 초기화할까요?')) {
+    $('source').innerHTML = '';
+    $('episode').value = '';
+    $('creator').value = '';
+    $('chatTitle').value = '';
+    $('branch').value = '';
+    pageHtmlOverrides = {};
+    currentPage = 0;
+    setTool(null);
+    render();
+  }
+};
+
+renderBgShades();
+renderFgShades();
+render();
+// 웹폰트가 늦게 로드되면 글자 폭이 바뀌므로 다시 계산
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => render());
+window.addEventListener('load', () => render());
+</script>
+</body>
+</html>
