@@ -804,6 +804,23 @@ input, select, #source, textarea { border-color: #dfe9f3; box-shadow: none; }
 .onoff { background: #f1f5f9; }
 .ui-grid button.active .onoff { background: linear-gradient(120deg, #5fb4ff, #9fd9ff); }
 .mark-pick { border-color: #dfe9f3; box-shadow: none; }
+
+/* 알약 버튼 주변 빛 번짐 제거 (블루·레몬 그라데이션은 유지) */
+button:not(.swatch):not(.shade-btn),
+button:not(.swatch):not(.shade-btn):hover,
+button.primary:not(.swatch), button.primary:not(.swatch):hover,
+button.active:not(.swatch), button.active:not(.swatch):hover,
+.sec > summary, .sec > summary:hover, .sec[open] > summary,
+.mark-pick {
+  box-shadow: none;
+  filter: none;
+}
+#source:focus, input:focus, select:focus, textarea:focus {
+  box-shadow: none;
+  outline: 2px solid #5fb4ff;
+  outline-offset: 0;
+}
+button:focus-visible, summary:focus-visible { outline: 2px solid #3a8be0; outline-offset: 2px; }
 </style>
 <style id="themeCustom"></style>
 </head>
